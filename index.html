@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<title>Khu Vườn Hoàn Chỉnh</title>
+
+<style>
+
+*{
+margin:0;
+padding:0;
+box-sizing:border-box;
+font-family:Arial;
+}
+
+body{
+overflow:hidden;
+}
+
+/* ====== KHU VƯỜN ====== */
+
+#garden{
+position:relative;
+width:100vw;
+height:100vh;
+overflow:hidden;
+background:linear-gradient(#7fd8ff,#c5f2ff 65%,#6ec85d 65%,#46a63f);
+transition:1s;
+}
+
+/* ====== MẶT TRỜI / MẶT TRĂNG ====== */
+
+#sun,#moon{
+position:absolute;
+top:50px;
+right:70px;
+font-size:70px;
+transition:1s;
+z-index:10;
+}
+
+#moon{
+display:none;
+}
+
+/* ====== MÂY ====== */
+
+.cloud{
+position:absolute;
+font-size:55px;
+animation:cloudMove 30s linear infinite;
+}
+
+@keyframes cloudMove{
+from{left:-200px;}
+to{left:110%;}
+}
+
+/* ====== SAO ====== */
+
+.star{
+position:absolute;
+color:white;
+font-size:14px;
+display:none;
+animation:twinkle 2s infinite alternate;
+}
+
+@keyframes twinkle{
+from{opacity:.2;}
+to{opacity:1;}
+}
+
+/* ====== CÂY ====== */
+
+.tree{
+position:absolute;
+bottom:95px;
+font-size:75px;
+z-index:5;
+}
+
+#tree1{left:8%;}
+#tree2{right:8%;}
+
+/* ====== NHÀ ====== */
+
+#house{
+position:absolute;
+bottom:95px;
+left:50%;
+transform:translateX(-50%);
+font-size:90px;
+z-index:5;
+}
+
+/* ====== CỎ ====== */
+
+#grass{
+position:absolute;
+bottom:0;
+width:100%;
+height:120px;
+background:#43a53e;
+transition:1s;
+}
+
+/* ====== ĐOM ĐÓM ====== */
+
+.firefly{
+position:absolute;
+width:8px;
+height:8px;
+border-radius:50%;
+background:#fff799;
+box-shadow:0 0 10px yellow;
+display:none;
+}
+
+/* ====== NÚT ĐÊM ====== */
+
+#nightBtn{
+position:absolute;
+top:20px;
+right:20px;
+padding:10px 16px;
+border:none;
+border-radius:20px;
+background:#333;
+color:white;
+cursor:pointer;
+z-index:999;
+}
+
+/* ====== NÚT GÓP Ý ====== */
+
+#fbBtn{
+position:absolute;
+bottom:20px;
+right:20px;
+width:60px;
+height:60px;
+border-radius:50%;
+border:none;
+font-size:22px;
+cursor:pointer;
+background:linear-gradient(45deg,#ff4fd8,#7a5cff);
+color:white;
+box-shadow:0 0 15px rgba(255,0,200,.5);
+z-index:999;
+}
+
+/* ====== OVERLAY FORM ====== */
+
+#overlay{
+position:fixed;
+top:0;
+left:0;
+width:100%;
+height:100%;
+background:rgba(0,0,0,.5);
+display:none;
+justify-content:center;
+align-items:center;
+z-index:1000;
+}
+
+#box{
+background:white;
+width:340px;
+padding:15px;
+border-radius:12px;
+}
+
+input,textarea{
+width:100%;
+margin-top:8px;
+padding:8px;
+border:1px solid #ccc;
+border-radius:8px;
+}
+
+textarea{
+height:80px;
+resize:none;
+}
+
+#sendBtn{
+margin-top:10px;
+width:100%;
+padding:10px;
+border:none;
+background:#4caf50;
+color:white;
+border-radius:8px;
+cursor:pointer;
+}
+
+.comment{
+margin-top:10px;
+padding:8px;
+background:#f2f2f2;
+border-radius:8px;
+}
+
+</style>
+</head>
+
+<body>
+
+<div id="garden">
+
+<button id="nightBtn">🌙 ĐÊM</button>
+
+<div id="sun">☀️</div>
+<div id="moon">🌙</div>
+
+<!-- CÂY -->
+<div class="tree" id="tree1">🌳</div>
+<div class="tree" id="tree2">🌳</div>
+
+<!-- NHÀ -->
+<div id="house">🏡</div>
+
+<!-- CỎ -->
+<div id="grass"></div>
+
+</div>
+
+<!-- NÚT GÓP Ý -->
+<button id="fbBtn">💡</button>
+
+<!-- FORM -->
+<div id="overlay">
+<div id="box">
+
+<h3>Góp ý</h3>
+
+<input id="name" placeholder="Tên">
+<textarea id="text" placeholder="Nhận xét"></textarea>
+
+<button id="sendBtn">Gửi</button>
+
+<div id="list"></div>
+
+</div>
+</div><script>
+
+const garden = document.getElementById("garden");
+const sun = document.getElementById("sun");
+const moon = document.getElementById("moon");
+const grass = document.getElementById("grass");
+const btn = document.getElementById("nightBtn");
+
+const stars = document.querySelectorAll(".star");
+
+let isNight = false;
+let fireflies = [];
+
+/* ===== MÂY BAY (tự tạo thêm nếu thiếu) ===== */
+function createClouds(){
+if(document.querySelectorAll(".cloud").length > 0) return;
+
+for(let i=0;i<4;i++){
+let c=document.createElement("div");
+c.className="cloud";
+c.innerHTML="☁️";
+c.style.top=(60+i*50)+"px";
+c.style.fontSize=(50+Math.random()*15)+"px";
+c.style.animationDuration=(25+Math.random()*20)+"s";
+garden.appendChild(c);
+}
+}
+
+createClouds();
+
+/* ===== ĐOM ĐÓM ===== */
+
+function createFireflies(){
+
+removeFireflies();
+
+let total = 10 + Math.floor(Math.random()*11);
+
+for(let i=0;i<total;i++){
+
+let f=document.createElement("div");
+f.className="firefly";
+f.style.display="block";
+
+f.style.left=Math.random()*window.innerWidth+"px";
+f.style.top=Math.random()*window.innerHeight+"px";
+
+garden.appendChild(f);
+
+fireflies.push({
+el:f,
+x:parseFloat(f.style.left),
+y:parseFloat(f.style.top),
+dx:(Math.random()-0.5)*3,
+dy:(Math.random()-0.5)*3
+});
+
+}
+
+moveFireflies();
+}
+
+function moveFireflies(){
+
+fireflies.forEach(f=>{
+
+f.x+=f.dx;
+f.y+=f.dy;
+
+if(f.x<0||f.x>window.innerWidth) f.dx*=-1;
+if(f.y<0||f.y>window.innerHeight) f.dy*=-1;
+
+f.el.style.left=f.x+"px";
+f.el.style.top=f.y+"px";
+
+});
+
+requestAnimationFrame(moveFireflies);
+}
+
+function removeFireflies(){
+fireflies.forEach(f=>f.el.remove());
+fireflies=[];
+}
+
+/* ===== NGÀY / ĐÊM ===== */
+
+btn.onclick=function(){
+
+isNight=!isNight;
+
+if(isNight){
+
+garden.style.background="#0b1a2e";
+grass.style.background="#1f3d1f";
+
+sun.style.display="none";
+moon.style.display="block";
+
+stars.forEach(s=>s.style.display="block");
+
+createFireflies();
+
+btn.innerHTML="☀️ NGÀY";
+
+}else{
+
+garden.style.background="linear-gradient(#7fd8ff,#c5f2ff 65%,#6ec85d 65%,#46a63f)";
+grass.style.background="#43a53e";
+
+sun.style.display="block";
+moon.style.display="none";
+
+stars.forEach(s=>s.style.display="none");
+
+removeFireflies();
+
+btn.innerHTML="🌙 ĐÊM";
+
+}
+
+}
+
+</script>
+
+</body>
+</html><script>
+
+const fbBtn = document.getElementById("fbBtn");
+const overlay = document.getElementById("overlay");
+const sendBtn = document.getElementById("sendBtn");
+const list = document.getElementById("list");
+
+fbBtn.onclick = () => {
+overlay.style.display = "flex";
+loadComments();
+};
+
+overlay.onclick = (e) => {
+if(e.target === overlay){
+overlay.style.display = "none";
+}
+};
+
+/* ===== LOAD DATA ===== */
+function getData(){
+return JSON.parse(localStorage.getItem("comments") || "{}");
+}
+
+function saveData(data){
+localStorage.setItem("comments", JSON.stringify(data));
+}
+
+/* ===== HIỂN THỊ ===== */
+function loadComments(){
+
+list.innerHTML = "";
+
+let data = getData();
+
+for(let name in data){
+data[name].forEach((text, index)=>{
+
+const div = document.createElement("div");
+div.className = "comment";
+
+div.innerHTML = `
+<b>${name}</b><br>
+${text}
+`;
+
+list.appendChild(div);
+
+});
+}
+}
+
+/* ===== GỬI BÌNH LUẬN (GIỚI HẠN 4) ===== */
+
+sendBtn.onclick = () => {
+
+let name = document.getElementById("name").value.trim();
+let text = document.getElementById("text").value.trim();
+
+if(!name || !text) return;
+
+let data = getData();
+
+if(!data[name]) data[name] = [];
+
+/* giới hạn 4 bình luận */
+if(data[name].length >= 4){
+alert("⚠️ Mỗi người chỉ được tối đa 4 bình luận!");
+return;
+}
+
+data[name].push(text);
+saveData(data);
+
+/* thêm lên UI */
+const div = document.createElement("div");
+div.className = "comment";
+
+div.innerHTML = `<b>${name}</b><br>${text}`;
+
+list.prepend(div);
+
+/* reset input */
+document.getElementById("name").value = "";
+document.getElementById("text").value = "";
+
+};
+
+</script>
